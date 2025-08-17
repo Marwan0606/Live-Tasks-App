@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Workspace • Todo Magic</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/auth.css"/>
+</head>
+<body>
+
+  <main class="auth-wrap">
+    <!-- Brand -->
+    <header class="brand">
+      <h1 class="brand__title">
+        <span class="brand__todo">Todo</span>
+        <span class="brand__magic">Magic</span>
+      </h1>
+      <p class="brand__tag">Transform your tasks into achievements</p>
+    </header>
+
+    <!-- Card -->
+    <section class="auth-card">
+      <!-- Tabs (centered, JS-driven) -->
+      <nav class="tabs" role="tablist" aria-label="Workspace options">
+        <button class="tab is-active" role="tab" aria-selected="true" data-index="0">Create workspace</button>
+        <button class="tab" role="tab" aria-selected="false" data-index="1">Workspace key</button>
+        <span class="tabs__indicator" aria-hidden="true"></span>
+      </nav>
+
+      <!-- Panels -->
+      <div class="panels">
+        <!-- Create workspace -->
+        <section class="panel panel--create" role="tabpanel" aria-label="Create workspace">
+          <form class="form" action="#" method="post" novalidate>
+            <label class="field">
+              <span class="label">Workspace name</span>
+              <input class="input js-workspace-name" type="text" name="workspace" placeholder="e.g., Design Team" autocomplete="organization">
+            </label>
+
+            <div class="grid">
+              <label class="field">
+                <span class="label">Your name</span>
+                <input class="input js-userName" type="text" name="name" placeholder="Alex Johnson" autocomplete="name">
+              </label>
+
+              <label class="field">
+                <span class="label">Email (optional)</span>
+                <input class="input js-userEmail" type="email" name="email" placeholder="you@email.com" autocomplete="email">
+              </label>
+            </div>
+
+            <div class="actions">
+              <button type="button" class="btn primary js-create-btn" id="btnCreate">Create workspace</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Enter key -->
+        <section class="panel panel--key" role="tabpanel" aria-label="Workspace key" hidden>
+          <form class="form" action="#" method="post" novalidate>
+            <label class="field">
+
+              <span class="label">Workspace key</span>
+              <input class="input js-workspace-key-input" type="text" name="key" id="workspaceKey" placeholder="Enter secret key">
+            </label>
+
+            <p class="muted small">A teammate can share a key so you can join instantly.</p>
+
+            <div class="actions">
+              <button type="button" class="btn primary js-enter" id="btnEnter">Enter</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <a class="link" href="/home.html">← Back to tasks</a>
+    </footer>
+  </main>
+
+  <!-- Robust tab controller -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const tabBar = document.querySelector('.tabs');
+      const tabs = Array.from(document.querySelectorAll('.tabs .tab'));
+      const panels = [
+        document.querySelector('.panel--create'),
+        document.querySelector('.panel--key')
+      ];
+      const indicator = document.querySelector('.tabs__indicator');
+
+      function activeIndex(){
+        return tabs.findIndex(t => t.classList.contains('is-active')) || 0;
+      }
+
+      function moveIndicator(i){
+        const labelRect = tabs[i].getBoundingClientRect();
+        const barRect   = tabBar.getBoundingClientRect();
+        indicator.style.width = labelRect.width + 'px';
+        indicator.style.transform = 'translateX(' + (labelRect.left - barRect.left) + 'px)';
+      }
+
+      function show(i){
+        tabs.forEach((t, idx) => {
+          t.classList.toggle('is-active', idx === i);
+          t.setAttribute('aria-selected', idx === i ? 'true' : 'false');
+          t.setAttribute('tabindex', idx === i ? '0' : '-1');
+        });
+        panels.forEach((p, idx) => p.hidden = idx !== i);
+        localStorage.setItem('ws_tab', String(i));
+        moveIndicator(i);
+      }
+
+      // Click + keyboard nav
+      tabBar.addEventListener('click', (e) => {
+        const btn = e.target.closest('.tab');
+        if (!btn) return;
+        e.preventDefault();
+        show(Number(btn.dataset.index));
+      });
+      tabBar.addEventListener('keydown', (e) => {
+        if (!['ArrowRight','ArrowLeft','Home','End'].includes(e.key)) return;
+        e.preventDefault();
+        const i = activeIndex();
+        let next = i;
+        if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+        if (e.key === 'ArrowLeft')  next = (i - 1 + tabs.length) % tabs.length;
+        if (e.key === 'Home') next = 0;
+        if (e.key === 'End')  next = tabs.length - 1;
+        show(next);
+        tabs[next].focus();
+      });
+
+      // Init from saved tab or default
+      const saved = Number(localStorage.getItem('ws_tab'));
+      const start = Number.isInteger(saved) && saved >= 0 && saved < tabs.length ? saved : 0;
+      show(start);
+      window.addEventListener('resize', () => moveIndicator(activeIndex()));
+
+    });
+  </script>
+  <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/axios/0.21.1/axios.min.js"
+    integrity="sha512-bZS47S7sPOxkjU/4Bt0zrhEtWx0y0CRkhEp8IckzK+ltifIIE9EMIMTuT/mEzoIMewUINruDBIR/jJnbguonqQ=="
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  ></script>
+  <script src="scripts/auth.js" defer></script>
+</body>
+</html>

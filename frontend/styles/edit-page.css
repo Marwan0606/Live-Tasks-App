@@ -1,0 +1,235 @@
+/* ============== Todo Magic — Edit Task (Yellow/Amber) ============== */
+:root{
+  --bg-1:#0b0a05; --bg-2:#171309; --dot:#ffcc4d12;
+  --text:#fff8e7; --muted:#e9d79c;
+  --card:rgba(255,255,255,.06); --stroke:rgba(255,255,255,.10);
+  --shadow:0 18px 60px rgba(0,0,0,.45);
+
+  --gold:#ffd54f; --gold-2:#ffb300; --amber:#ffc107;
+  --green:#a7f37a; --orange:#ff8a00;
+
+  --radius-lg:22px; --radius-md:16px; --radius-sm:12px;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; color:var(--text);
+  font-family:"Outfit", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+  background-image:
+    radial-gradient(var(--dot) 1px, transparent 1px),
+    radial-gradient(var(--dot) 1px, transparent 1px),
+    radial-gradient(900px 360px at 50% 80%, #2a1d00 0%, transparent 65%),
+    linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 100%);
+  background-size: 22px 22px, 22px 22px, auto, auto;
+  background-position: 0 0, 11px 11px, center, center;
+}
+
+.container{
+  max-width: 980px;
+  margin: 28px auto 80px;
+  padding: 0 24px;
+}
+
+/* ============== Topbar & Brand ============== */
+.topbar{
+  display:flex; align-items:center; gap:12px;
+  justify-content:space-between; margin-bottom: 20px;
+}
+.brand{
+  display:flex; align-items:baseline; gap:10px;
+  margin:0; font-size: clamp(34px, 5vw, 52px); font-weight:800;
+}
+.brand__todo{ color:var(--text); }
+.brand__magic{
+  background: linear-gradient(90deg, var(--gold) 0%, var(--gold-2) 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  text-shadow: 0 0 18px #ffca2833, 0 0 42px #ffb30026;
+}
+.topbar__spacer{ width:84px; } /* balances the back button width */
+
+.page-title h2{ margin:0 0 6px; font-size:24px; font-weight:800; letter-spacing:.3px; }
+.page-title .muted{ margin:0; color:var(--muted); }
+
+/* ============== Card shell ============== */
+.card{
+  margin-top: 18px;
+  background: var(--card);
+  border:1px solid var(--stroke);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(8px);
+  padding: 18px;
+}
+
+/* ============== Buttons ============== */
+.btn{
+  height:44px; padding:0 16px; border-radius:12px; border:1px solid transparent;
+  font-weight:800; cursor:pointer; text-decoration:none; display:inline-grid; place-items:center;
+  color:#3a2b00; background: linear-gradient(120deg, var(--gold), var(--gold-2));
+  box-shadow: 0 10px 30px #ffb30055, inset 0 -6px 12px #a46a0066;
+}
+.btn:hover{ filter:brightness(1.05); }
+.btn.ghost{
+  color:#ffe1a6; background: transparent; border:1px solid #ffe1a633;
+  box-shadow:none;
+}
+.btn.icon{ padding:0 14px; }
+.btn.primary{ /* same as default, explicit name */ }
+
+/* ============== Form ============== */
+.form{ display:flex; flex-direction:column; gap:18px; }
+.form__actions{ display:flex; gap:10px; justify-content:flex-end; }
+
+.grid{
+  display:grid; gap:12px;
+  grid-template-columns: 2fr 1.2fr 1fr 1fr auto;
+}
+@media (max-width: 920px){
+  .grid{ grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px){
+  .grid{ grid-template-columns: 1fr; }
+}
+
+.field{ display:flex; flex-direction:column; gap:8px; }
+.label{ font-weight:700; }
+.req{ color:#ffd15a; }
+
+.input, .textarea{
+  width:100%;
+  background: rgba(255,255,255,.06);
+  color:var(--text);
+  border:1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  outline:none;
+}
+.input::placeholder, .textarea::placeholder{ color:#ffeab888; }
+.input:focus, .textarea:focus{ box-shadow: 0 0 0 3px #ffc40033; }
+.textarea{ resize: vertical; }
+
+/* ============== Segmented control (Urgency) ============== */
+.seg{
+  display:inline-grid; grid-auto-flow:column; gap:8px;
+  background: rgba(255,255,255,.06);
+  border:1px solid #ffe1a62e; border-radius: 999px; padding:6px;
+}
+.seg input{ position:absolute; opacity:0; pointer-events:none; }
+.seg__btn{
+  padding:8px 14px; border-radius:999px; border:1px solid transparent;
+  color:#ffe7ab; cursor:pointer; user-select:none;
+}
+#u-Low:checked  + label{ background:#16381366; border-color:#58d16b66; color:#bff7c9; }
+#u-Medium:checked  + label{ background:#3a300b66; border-color:#ffd54f66; color:#ffecb3; }
+#u-High:checked + label{ background:#3a1d0b66; border-color:#ff8a0066; color:#ffc9a3; }
+
+/* ============== Switch (Completed) ============== */
+.switch{ align-items:flex-start; }
+.switch input{ position:absolute; opacity:0; }
+.switch__ui{
+  --w:54px; --h:30px;
+  width:var(--w); height:var(--h); border-radius:999px;
+  background: rgba(255,255,255,.12);
+  border:1px solid #ffe1a633; position:relative; display:inline-block;
+}
+.switch__ui::after{
+  content:""; position:absolute; top:3px; left:3px;
+  width:24px; height:24px; border-radius:50%;
+  background:#fff2c6; box-shadow: 0 3px 8px rgba(0,0,0,.25);
+  transition: transform .18s ease;
+}
+.switch input:checked + .switch__ui{
+  background: linear-gradient(120deg, var(--gold), var(--gold-2));
+  border-color: transparent;
+}
+.switch input:checked + .switch__ui::after{
+  transform: translateX(24px);
+}
+
+/* Accessibility focus */
+.input:focus, .textarea:focus, .btn:focus-visible, .seg__btn:focus-visible, .switch__ui:focus-visible{
+  outline:none; box-shadow: 0 0 0 3px #ffc40055;
+}
+
+
+
+
+
+
+/* ---------- Uniform control sizing + aligned row ---------- */
+:root{
+  --control-h: 48px;          /* one height for inputs / selects / segmented */
+  --control-pad-x: 14px;
+}
+
+/* 5 columns: Title | Assignee | Urgency | Deadline | Completed */
+.grid{
+  display: grid;
+  grid-template-columns: 2fr 1.2fr 1.6fr 1fr auto;
+  gap: 14px;
+  align-items: end;            /* bottoms align across the row */
+}
+
+/* Every field = label on top + control row of the same height */
+.field{
+  display: grid;
+  grid-template-rows: auto var(--control-h);
+}
+
+/* Text input / date / select heights */
+.input,
+.field select,
+.field input[type="date"]{
+  height: var(--control-h);
+  padding: 0 var(--control-pad-x);
+  border-radius: var(--radius-sm);
+}
+
+/* Make the segmented 'Urgency' control the same height */
+.seg{
+  height: var(--control-h);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid #ffe1a62e;
+}
+.seg__btn{
+  height: calc(var(--control-h) - 12px);
+  display: inline-grid;
+  place-items: center;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  color: #ffe7ab;
+}
+
+.field.switch{
+  grid-template-rows: auto var(--control-h);
+  align-items: end;
+}
+
+.field.switch .switch__ui{
+  align-self: center;
+}
+
+
+input[type="date"]{
+  -webkit-appearance: none;
+  appearance: none;
+  line-height: var(--control-h);
+}
+
+.field textarea {
+  height: auto;
+  min-height: 120px;
+  resize: vertical;
+}
+
+.field:has(textarea) {
+  grid-template-rows: auto auto;
+}
+
